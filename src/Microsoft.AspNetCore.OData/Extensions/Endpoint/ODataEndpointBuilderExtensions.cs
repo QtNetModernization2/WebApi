@@ -21,7 +21,6 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OData;
 using Microsoft.OData.Edm;
-using ServiceLifetime = Microsoft.OData.ServiceLifetime;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNet.OData.Batch;
 
@@ -450,8 +449,8 @@ namespace Microsoft.AspNet.OData.Extensions
             return builder.MapODataRoute(
                 routeName,
                 routePrefix,
-                containerBuilder => containerBuilder.AddService(Microsoft.OData.ServiceLifetime.Singleton, sp => model)
-                    .AddService<IEnumerable<IODataRoutingConvention>>(Microsoft.OData.ServiceLifetime.Singleton,
+                containerBuilder => containerBuilder.AddService(typeof(IEdmModel), sp => model)
+                    .AddService<IEnumerable<IODataRoutingConvention>>(typeof(IEnumerable<IODataRoutingConvention>),
                         sp => ODataRoutingConventions.CreateDefaultWithAttributeRouting(routeName, builder.ServiceProvider)));
         }
 
@@ -472,9 +471,9 @@ namespace Microsoft.AspNet.OData.Extensions
             ODataBatchHandler batchHandler)
         {
             return builder.MapODataRoute(routeName, routePrefix, containerBuilder =>
-                containerBuilder.AddService(ServiceLifetime.Singleton, sp => model)
-                       .AddService(ServiceLifetime.Singleton, sp => batchHandler)
-                       .AddService<IEnumerable<IODataRoutingConvention>>(ServiceLifetime.Singleton, sp =>
+                containerBuilder.AddService(typeof(IEdmModel), sp => model)
+                       .AddService(typeof(ODataBatchHandler), sp => batchHandler)
+                       .AddService<IEnumerable<IODataRoutingConvention>>(typeof(IEnumerable<IODataRoutingConvention>), sp =>
                            ODataRoutingConventions.CreateDefaultWithAttributeRouting(routeName, builder.ServiceProvider)));
         }
 
@@ -498,9 +497,9 @@ namespace Microsoft.AspNet.OData.Extensions
             IEnumerable<IODataRoutingConvention> routingConventions)
         {
             return builder.MapODataRoute(routeName, routePrefix, containerBuilder =>
-                containerBuilder.AddService(ServiceLifetime.Singleton, sp => model)
-                       .AddService(ServiceLifetime.Singleton, sp => pathHandler)
-                       .AddService(ServiceLifetime.Singleton, sp => routingConventions.ToList().AsEnumerable()));
+                containerBuilder.AddService(typeof(IEdmModel), sp => model)
+                       .AddService(typeof(IODataPathHandler), sp => pathHandler)
+                       .AddService(typeof(IEnumerable<IODataRoutingConvention>), sp => routingConventions.ToList().AsEnumerable()));
         }
 
         /// <summary>
@@ -526,10 +525,10 @@ namespace Microsoft.AspNet.OData.Extensions
             ODataBatchHandler batchHandler)
         {
             return builder.MapODataRoute(routeName, routePrefix, containerBuilder =>
-                containerBuilder.AddService(ServiceLifetime.Singleton, sp => model)
-                       .AddService(ServiceLifetime.Singleton, sp => pathHandler)
-                       .AddService(ServiceLifetime.Singleton, sp => routingConventions.ToList().AsEnumerable())
-                       .AddService(ServiceLifetime.Singleton, sp => batchHandler));
+                containerBuilder.AddService(typeof(IEdmModel), sp => model)
+                       .AddService(typeof(IODataPathHandler), sp => pathHandler)
+                       .AddService(typeof(IEnumerable<IODataRoutingConvention>), sp => routingConventions.ToList().AsEnumerable())
+                       .AddService(typeof(ODataBatchHandler), sp => batchHandler));
         }
 
         /// <summary>
@@ -682,13 +681,13 @@ namespace Microsoft.AspNet.OData.Extensions
                 // Add platform-specific services here. Add Configuration first as other services may rely on it.
                 // For assembly resolution, add the and internal (IWebApiAssembliesResolver) where IWebApiAssembliesResolver
                 // is transient and instantiated from ApplicationPartManager by DI.
-                builder.AddService<IWebApiAssembliesResolver, WebApiAssembliesResolver>(ServiceLifetime.Transient);
-                builder.AddService<IODataPathTemplateHandler, DefaultODataPathHandler>(ServiceLifetime.Singleton);
-                builder.AddService<IETagHandler, DefaultODataETagHandler>(ServiceLifetime.Singleton);
+                builder.AddService<IWebApiAssembliesResolver, WebApiAssembliesResolver>(Microsoft.OData.ServiceLifetime.Transient);
+                builder.AddService<IODataPathTemplateHandler, DefaultODataPathHandler>(Microsoft.OData.ServiceLifetime.Singleton);
+                builder.AddService<IETagHandler, DefaultODataETagHandler>(Microsoft.OData.ServiceLifetime.Singleton);
 
                 // Access the default query settings and options from the global container.
-                builder.AddService(ServiceLifetime.Singleton, sp => routeBuilder.GetDefaultQuerySettings());
-                builder.AddService(ServiceLifetime.Singleton, sp => routeBuilder.GetDefaultODataOptions());
+                builder.AddService(typeof(DefaultQuerySettings), sp => routeBuilder.GetDefaultQuerySettings());
+                builder.AddService(typeof(ODataOptions), sp => routeBuilder.GetDefaultODataOptions());
 
                 // Add the default webApi services.
                 builder.AddDefaultWebApiServices();

@@ -55,21 +55,21 @@ namespace Microsoft.AspNet.OData
 
                 if (request == null)
                 {
-                    throw Error.Argument("actionContext", SRResources.ActionContextMustHaveRequest);
+                    throw Error.Argument("actionContext", "The action context must have a request.");
                 }
 
                 HttpActionDescriptor actionDescriptor = actionContext.ActionDescriptor;
 
                 if (actionDescriptor == null)
                 {
-                    throw Error.Argument("actionContext", SRResources.ActionContextMustHaveDescriptor);
+                    throw Error.Argument("actionContext", "The action context must have a descriptor.");
                 }
 
                 HttpConfiguration configuration = request.GetConfiguration();
 
                 if (configuration == null)
                 {
-                    throw Error.Argument("actionContext", SRResources.RequestMustContainConfiguration);
+                    throw Error.Argument("actionContext", "The request must contain a configuration.");
                 }
 
                 // Get the entity type from the parameter type if it is ODataQueryOptions<T>.
@@ -108,7 +108,7 @@ namespace Microsoft.AspNet.OData
                 if (actionDescriptor.ReturnType == null)
                 {
                     throw Error.InvalidOperation(
-                                    SRResources.FailedToBuildEdmModelBecauseReturnTypeIsNull,
+                                    "Failed to build EDM model because the return type of action '{0}' in controller '{1}' is null.",
                                     actionDescriptor.ActionName,
                                     actionDescriptor.ControllerDescriptor.ControllerName);
                 }
@@ -121,7 +121,7 @@ namespace Microsoft.AspNet.OData
                     // on actions that return a collection whose element type cannot be
                     // determined, such as a non-generic IQueryable or IEnumerable.
                     throw Error.InvalidOperation(
-                                    SRResources.FailedToRetrieveTypeToBuildEdmModel,
+                                    "Failed to retrieve the type to build the EDM model for action '{0}' in controller '{1}'. The return type '{2}' cannot be used to build an EDM model.",
                                     actionDescriptor.ActionName,
                                     actionDescriptor.ControllerDescriptor.ControllerName,
                                     actionDescriptor.ReturnType.FullName);

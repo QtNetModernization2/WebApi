@@ -29,12 +29,12 @@ namespace Microsoft.AspNet.OData.Query
         {
             if (Context.ElementClrType == null)
             {
-                throw Error.Argument("context", SRResources.ElementClrTypeNull, typeof(ODataQueryContext).Name);
+                throw Error.Argument("context", "The element ClrType cannot be null in the ODataQueryContext.", typeof(ODataQueryContext).Name);
             }
 
             if (context.ElementClrType != typeof(TEntity))
             {
-                throw Error.Argument("context", SRResources.EntityTypeMismatch, context.ElementClrType.FullName, typeof(TEntity).FullName);
+                throw Error.Argument("context", "The entity type '{0}' does not match the expected entity type '{1}'.", context.ElementClrType.FullName, typeof(TEntity).FullName);
             }
         }
     }

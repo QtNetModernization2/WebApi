@@ -118,7 +118,9 @@ namespace Microsoft.AspNet.OData
                     if (actionDescriptor.MethodInfo.GetCustomAttributes<EnableQueryAttribute>().Any())
                     {
                         // calls SingleResult.Create<T>(IQueryable<T>)
-                        responseContent.Value = ExpressionHelpers.CreateSingleResult(transformedResult.Result, transformedResult.Result.ElementType);
+                        var createMethod = typeof(SingleResult).GetMethod("Create");
+                        var genericCreateMethod = createMethod.MakeGenericMethod(transformedResult.Result.ElementType);
+                        responseContent.Value = genericCreateMethod.Invoke(null, new object[] { transformedResult.Result });
                     }
                     else
                     {

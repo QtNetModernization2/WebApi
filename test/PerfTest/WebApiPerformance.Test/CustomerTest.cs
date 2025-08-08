@@ -1,13 +1,12 @@
 //-----------------------------------------------------------------------------
 // <copyright file="CustomerTest.cs" company=".NET Foundation">
-//      Copyright (c) .NET Foundation and Contributors. All rights reserved. 
+//      Copyright (c) .NET Foundation and Contributors. All rights reserved.
 //      See License.txt in the project root for license information.
 // </copyright>
 //------------------------------------------------------------------------------
 
 using System;
 using System.Net;
-using Microsoft.Xunit.Performance;
 using Xunit;
 
 namespace WebApiPerformance.Test
@@ -21,24 +20,21 @@ namespace WebApiPerformance.Test
             this.serviceFixture = serviceFixture;
         }
 
-        [Benchmark]
-        [MeasureGCAllocations]
+        [Fact]
         public void ODataClrTest()
         {
             Uri queryUri = new Uri(serviceFixture.ServiceBaseUri + "/ODataClr?n=1000");
             TestExecution(queryUri);
         }
 
-        [Benchmark]
-        [MeasureGCAllocations]
+        [Fact]
         public void ODataEdmTest()
         {
             Uri queryUri = new Uri(serviceFixture.ServiceBaseUri + "/ODataEdm?n=1000");
             TestExecution(queryUri);
         }
 
-        [Benchmark]
-        [MeasureGCAllocations]
+        [Fact]
         public void WebApiJsonTest()
         {
             Uri queryUri = new Uri(serviceFixture.ServiceBaseUri + "/api/WebApiJson?n=1000");
@@ -47,7 +43,8 @@ namespace WebApiPerformance.Test
 
         private static void TestExecution(Uri queryUri)
         {
-            Benchmark.Iterate(() => { new WebClient().DownloadData(queryUri); });
+// Execute once instead of using Benchmark.Iterate
+            new WebClient().DownloadData(queryUri);
         }
     }
 }

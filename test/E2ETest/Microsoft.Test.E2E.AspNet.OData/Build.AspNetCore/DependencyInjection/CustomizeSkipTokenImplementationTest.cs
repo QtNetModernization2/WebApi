@@ -14,6 +14,7 @@ using Microsoft.AspNet.OData.Extensions;
 using Microsoft.AspNet.OData.Formatter.Serialization;
 using Microsoft.AspNet.OData.Query;
 using Microsoft.AspNet.OData.Routing.Conventions;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.OData;
 using Microsoft.Test.E2E.AspNet.OData.Common.Execution;
 using Xunit;
@@ -35,12 +36,14 @@ namespace Microsoft.Test.E2E.AspNet.OData.DependencyInjection
             configuration.AddControllers(typeof(CustomersController), typeof(OrdersController));
             configuration.JsonReferenceLoopHandling =
                 Newtonsoft.Json.ReferenceLoopHandling.Ignore;
-            configuration.MaxTop(10).Expand().Filter().OrderBy().SkipToken();
-            configuration.MapODataServiceRoute("customskiptoken", "customskiptoken", builder =>
+
+            IRouteBuilder routeBuilder = configuration as IRouteBuilder;
+            routeBuilder.MapODataServiceRoute("customskiptoken", "customskiptoken", builder =>
                 builder.AddService(ServiceLifetime.Singleton, sp => EdmModel.GetEdmModel(configuration))
                        .AddService<IEnumerable<IODataRoutingConvention>>(ServiceLifetime.Singleton, sp =>
                            ODataRoutingConventions.CreateDefaultWithAttributeRouting("customskiptoken", configuration))
-                        .AddService<SkipTokenHandler, SkipTopNextLinkGenerator>(ServiceLifetime.Singleton));
+                        .AddService<SkipTokenHandler, SkipTopNextLinkGenerator>(ServiceLifetime.Singleton)
+                        .MaxTop(10).Expand().Filter().OrderBy().SkipToken());
         }
 
         [Theory]

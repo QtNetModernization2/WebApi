@@ -10,22 +10,22 @@ using System.ComponentModel.DataAnnotations;
 
 namespace WebApiPerformance.Service
 {
-    public class ClassA
+    public class ClassAModel
     {
         [Key]
         public string Name { get; set; }
 
-        public ComplexPoly Poly { get; set; }
+        public ComplexPolyModel Poly { get; set; }
 
-        public List<ComplexPolyB> Polys { get; set; }
+        public List<ComplexPolyBModel> Polys { get; set; }
     }
 
-    public class ClassB : ClassA
+    public class ClassBModel : ClassAModel
     {
         public string Test { get; set; }
     }
 
-    public class ClassC : ClassA
+    public class ClassCModel : ClassAModel
     {
         public string Test2 { get; set; }
     }
@@ -40,12 +40,12 @@ namespace WebApiPerformance.Service
         public string Name { get; set; }
     }
 
-    public class ComplexPoly
+    public class ComplexPolyModel
     {
         public string Name { get; set; }
     }
 
-    public class ComplexPolyB : ComplexPoly
+    public class ComplexPolyBModel : ComplexPolyModel
     {
         public string Taste { get; set; }
 
@@ -57,7 +57,7 @@ namespace WebApiPerformance.Service
 
         public string Prop4 { get; set; }
 
-        public ComplexPolyB()
+        public ComplexPolyBModel()
         {
             Prop1 = "One";
             Prop2 = "Two";
@@ -66,7 +66,7 @@ namespace WebApiPerformance.Service
         }
     }
 
-    public class ComplexPolyC : ComplexPolyB
+    public class ComplexPolyCModel : ComplexPolyBModel
     {
         public int Age { get; set; }
     }

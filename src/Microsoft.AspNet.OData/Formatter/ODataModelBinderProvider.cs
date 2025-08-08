@@ -61,7 +61,7 @@ namespace Microsoft.AspNet.OData.Formatter
 
                 if (bindingContext.ModelMetadata == null)
                 {
-                    throw Error.Argument("bindingContext", SRResources.ModelBinderUtil_ModelMetadataCannotBeNull);
+                    throw Error.Argument("bindingContext", "The ModelMetadata property cannot be null.");
                 }
 
                 string modelName = ODataParameterValue.ParameterValuePrefix + bindingContext.ModelName;
@@ -103,12 +103,12 @@ namespace Microsoft.AspNet.OData.Formatter
                 }
                 catch (ValidationException ex)
                 {
-                    bindingContext.ModelState.AddModelError(bindingContext.ModelName, Error.Format(SRResources.ValueIsInvalid, value.RawValue, ex.Message));
+                    bindingContext.ModelState.AddModelError(bindingContext.ModelName, Error.Format("The value '{0}' is invalid: {1}", value.RawValue, ex.Message));
                     return false;
                 }
                 catch (FormatException ex)
                 {
-                    bindingContext.ModelState.AddModelError(bindingContext.ModelName, Error.Format(SRResources.ValueIsInvalid, value.RawValue, ex.Message));
+                    bindingContext.ModelState.AddModelError(bindingContext.ModelName, Error.Format("The value '{0}' is invalid: {1}", value.RawValue, ex.Message));
                     return false;
                 }
                 catch (Exception e)

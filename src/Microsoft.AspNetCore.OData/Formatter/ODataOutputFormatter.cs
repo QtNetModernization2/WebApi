@@ -246,20 +246,23 @@ namespace Microsoft.AspNet.OData.Formatter
 
             ODataSerializerProvider serializerProvider = request.GetRequestContainer().GetRequiredService<ODataSerializerProvider>();
 
-            return ODataOutputFormatterHelper.WriteToStreamAsync(
-                type,
-                context.Object,
-                request.GetModel(),
-                ResultHelpers.GetODataVersion(request),
-                baseAddress,
-                contentType,
-                new WebApiUrlHelper(request.GetUrlHelper()),
-                new WebApiRequestMessage(request),
-                new WebApiRequestHeaders(request.Headers),
-                (services) => ODataMessageWrapperHelper.Create(new StreamWrapper(response.Body), response.Headers, services),
-                (edmType) => serializerProvider.GetEdmTypeSerializer(edmType),
-                (objectType) => serializerProvider.GetODataPayloadSerializer(objectType, request),
-                getODataSerializerContext);
+            // Create a task to write to the stream
+            return Task.Run(() => {
+                ODataOutputFormatterHelper.WriteToStream(
+                    type,
+                    context.Object,
+                    request.GetModel(),
+                    ResultHelpers.GetODataVersion(request),
+                    baseAddress,
+                    contentType,
+                    new WebApiUrlHelper(request.GetUrlHelper()),
+                    new WebApiRequestMessage(request),
+                    new WebApiRequestHeaders(request.Headers),
+                    (services) => ODataMessageWrapperHelper.Create(new StreamWrapper(response.Body), response.Headers, services),
+                    (edmType) => serializerProvider.GetEdmTypeSerializer(edmType),
+                    (objectType) => serializerProvider.GetODataPayloadSerializer(objectType, request),
+                    getODataSerializerContext);
+            });
         }
 
         private static async Task CopyStreamAsync(Stream source, HttpResponse response)

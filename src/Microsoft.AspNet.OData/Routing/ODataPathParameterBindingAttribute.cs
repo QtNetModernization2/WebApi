@@ -53,7 +53,7 @@ namespace Microsoft.AspNet.OData.Routing
 
                 if (request == null)
                 {
-                    throw Error.Argument("actionContext", SRResources.ActionContextMustHaveRequest);
+                    throw Error.Argument("actionContext", "Action context must have a request.");
                 }
 
                 SetValue(actionContext, request.ODataProperties().Path);

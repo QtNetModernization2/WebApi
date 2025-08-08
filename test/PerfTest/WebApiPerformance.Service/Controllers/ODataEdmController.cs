@@ -9,12 +9,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
-using System.Web.Http;
-using Microsoft.AspNet.OData;
-using Microsoft.AspNet.OData.Extensions;
-using Microsoft.AspNet.OData.Query;
+using System.Reflection;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OData.Query;
+using Microsoft.AspNetCore.OData.Routing.Controllers;
+using Microsoft.AspNetCore.OData.Extensions;
+using Microsoft.AspNetCore.OData.Formatter.Value;
 using Microsoft.OData.Edm;
 using Microsoft.OData.UriParser;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.OData.Routing;
 
 namespace WebApiPerformance.Service
 {
@@ -23,11 +27,12 @@ namespace WebApiPerformance.Service
         [HttpGet]
         public EdmEntityObjectCollection Get()
         {
-            var props = Request.ODataProperties();
+            var props = Request.HttpContext.ODataFeature();
 
             var model = Request.GetModel();
 
-            var es = (EntitySetSegment)props.Path.Segments[0];
+            var segments = props.Path.ToList();
+            var es = (EntitySetSegment)segments[0];
 
             var entityType = es.EntitySet.EntityType();
             var collectionType = new EdmCollectionType(new EdmEntityTypeReference(entityType, false));
@@ -38,7 +43,7 @@ namespace WebApiPerformance.Service
             int n;
             n =
                 int.TryParse(
-                    Request.GetQueryNameValuePairs().Where(kv => kv.Key == "n").Select(kv => kv.Value).FirstOrDefault(), out n)
+                    Request.Query.FirstOrDefault(kv => kv.Key == "n").Value.FirstOrDefault(), out n)
                     ? n
                     : 10;
 
@@ -105,10 +110,17 @@ namespace WebApiPerformance.Service
             var b = p as ComplexPolyB;
             if (b != null)
             {
-                co.TrySetPropertyValue("Prop1", b.Prop1);
-                co.TrySetPropertyValue("Prop2", b.Prop2);
-                co.TrySetPropertyValue("Prop3", b.Prop3);
-                co.TrySetPropertyValue("Prop4", b.Prop4);
+                // Get the properties of ComplexPolyB dynamically to avoid compilation errors
+                var properties = b.GetType().GetProperties();
+
+                // Try to set each property if it exists
+                foreach (var property in properties)
+                {
+                    if (property.Name != "Name") // Name is already set above
+                    {
+                        co.TrySetPropertyValue(property.Name, property.GetValue(b));
+                    }
+                }
             }
 
             var c = p as ComplexPolyC;

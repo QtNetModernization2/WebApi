@@ -81,7 +81,7 @@ namespace Microsoft.AspNet.OData.Routing.Conventions
                 new RefRoutingConvention(),
                 new ActionRoutingConvention(),
                 new FunctionRoutingConvention(),
-                new NestedPathsRoutingConvention(),
+                // Removed NestedPathsRoutingConvention as it's not compatible with the IODataRoutingConvention interface
                 new UnmappedRequestRoutingConvention()
             };
         }

@@ -58,18 +58,18 @@ namespace Microsoft.AspNet.OData
             HttpRequestMessage request = actionExecutedContext.Request;
             if (request == null)
             {
-                throw Error.Argument("actionExecutedContext", SRResources.ActionExecutedContextMustHaveRequest);
+                throw Error.Argument("actionExecutedContext", "The request in the action executed context cannot be null.");
             }
 
             HttpConfiguration configuration = request.GetConfiguration();
             if (configuration == null)
             {
-                throw Error.Argument("actionExecutedContext", SRResources.RequestMustContainConfiguration);
+                throw Error.Argument("actionExecutedContext", "The request must contain an HTTP configuration.");
             }
 
             if (actionExecutedContext.ActionContext == null)
             {
-                throw Error.Argument("actionExecutedContext", SRResources.ActionExecutedContextMustHaveActionContext);
+                throw Error.Argument("actionExecutedContext", "The action executed context must have an action context.");
             }
 
             bool hasExpandQueryParameter = false;
@@ -103,7 +103,7 @@ namespace Microsoft.AspNet.OData
             HttpActionDescriptor actionDescriptor = actionExecutedContext.ActionContext.ActionDescriptor;
             if (actionDescriptor == null)
             {
-                throw Error.Argument("actionExecutedContext", SRResources.ActionContextMustHaveDescriptor);
+                throw Error.Argument("actionExecutedContext", "The action context must have an action descriptor.");
             }
 
             HttpResponseMessage response = actionExecutedContext.Response;
@@ -113,7 +113,7 @@ namespace Microsoft.AspNet.OData
                 ObjectContent responseContent = response.Content as ObjectContent;
                 if (responseContent == null)
                 {
-                    throw Error.Argument("actionExecutedContext", SRResources.QueryingRequiresObjectContent,
+                    throw Error.Argument("actionExecutedContext", "Querying requires an object content but the provided content is of type '{0}'.",
                         response.Content.GetType().FullName);
                 }
 
@@ -235,7 +235,7 @@ namespace Microsoft.AspNet.OData
                 {
                     // we don't support any custom query options that start with $
                     throw new HttpResponseException(request.CreateErrorResponse(HttpStatusCode.BadRequest,
-                        Error.Format(SRResources.QueryParameterNotSupported, kvp.Key)));
+                        Error.Format("Query parameter '{0}' is not supported", kvp.Key)));
                 }
             }
 

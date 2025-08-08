@@ -292,13 +292,13 @@ namespace Microsoft.AspNet.OData.Extensions
 
             if (handler == null)
             {
-                throw Error.InvalidOperation(SRResources.NullETagHandler);
+                throw Error.InvalidOperation("ETag handler cannot be null.");
             }
 
             IETagHandler etagHandler = handler as IETagHandler;
             if (etagHandler == null)
             {
-                throw Error.InvalidOperation(SRResources.InvalidETagHandler, handler.GetType());
+                throw Error.InvalidOperation("The type '{0}' must implement interface 'IETagHandler' to be used as an ETag handler.", handler.GetType());
             }
 
             return etagHandler;
@@ -347,7 +347,7 @@ namespace Microsoft.AspNet.OData.Extensions
             timeZoneInfo = value as TimeZoneInfo;
             if (timeZoneInfo == null)
             {
-                throw Error.InvalidOperation(SRResources.InvalidTimeZoneInfo, value.GetType(), typeof(TimeZoneInfo));
+                throw Error.InvalidOperation("The property 'TimeZoneInfo' on the configuration must be of type '{1}', but it was a '{0}'.", value.GetType(), typeof(TimeZoneInfo));
             }
 
             return timeZoneInfo;
@@ -553,7 +553,7 @@ namespace Microsoft.AspNet.OData.Extensions
 
             if (configuration.Properties.ContainsKey(NonODataRootContainerKey))
             {
-                throw Error.InvalidOperation(SRResources.CannotReEnableDependencyInjection);
+                throw Error.InvalidOperation("Cannot re-enable dependency injection.");
             }
 
             // Get the per-route container and create a new non-route container.
@@ -646,8 +646,8 @@ namespace Microsoft.AspNet.OData.Extensions
             string routePrefix, IEdmModel model)
         {
             return configuration.MapODataServiceRoute(routeName, routePrefix, builder =>
-                builder.AddService(ServiceLifetime.Singleton, sp => model)
-                       .AddService<IEnumerable<IODataRoutingConvention>>(ServiceLifetime.Singleton, sp =>
+                builder.AddService(ServiceLifetime.Singleton, typeof(IEdmModel), sp => model)
+                       .AddService(ServiceLifetime.Singleton, typeof(IEnumerable<IODataRoutingConvention>), sp =>
                            ODataRoutingConventions.CreateDefaultWithAttributeRouting(routeName, configuration)));
         }
 
@@ -665,9 +665,9 @@ namespace Microsoft.AspNet.OData.Extensions
             string routePrefix, IEdmModel model, ODataBatchHandler batchHandler)
         {
             return configuration.MapODataServiceRoute(routeName, routePrefix, builder =>
-                builder.AddService(ServiceLifetime.Singleton, sp => model)
-                       .AddService(ServiceLifetime.Singleton, sp => batchHandler)
-                       .AddService<IEnumerable<IODataRoutingConvention>>(ServiceLifetime.Singleton, sp =>
+                builder.AddService(ServiceLifetime.Singleton, typeof(IEdmModel), sp => model)
+                       .AddService(ServiceLifetime.Singleton, typeof(ODataBatchHandler), sp => batchHandler)
+                       .AddService(ServiceLifetime.Singleton, typeof(IEnumerable<IODataRoutingConvention>), sp =>
                            ODataRoutingConventions.CreateDefaultWithAttributeRouting(routeName, configuration)));
         }
 
@@ -685,9 +685,9 @@ namespace Microsoft.AspNet.OData.Extensions
             string routePrefix, IEdmModel model, HttpMessageHandler defaultHandler)
         {
             return configuration.MapODataServiceRoute(routeName, routePrefix, builder =>
-                builder.AddService(ServiceLifetime.Singleton, sp => model)
-                       .AddService(ServiceLifetime.Singleton, sp => defaultHandler)
-                       .AddService<IEnumerable<IODataRoutingConvention>>(ServiceLifetime.Singleton, sp =>
+                builder.AddService(ServiceLifetime.Singleton, typeof(IEdmModel), sp => model)
+                       .AddService(ServiceLifetime.Singleton, typeof(HttpMessageHandler), sp => defaultHandler)
+                       .AddService(ServiceLifetime.Singleton, typeof(IEnumerable<IODataRoutingConvention>), sp =>
                            ODataRoutingConventions.CreateDefaultWithAttributeRouting(routeName, configuration)));
         }
 
@@ -708,9 +708,9 @@ namespace Microsoft.AspNet.OData.Extensions
             IEnumerable<IODataRoutingConvention> routingConventions)
         {
             return configuration.MapODataServiceRoute(routeName, routePrefix, builder =>
-                builder.AddService(ServiceLifetime.Singleton, sp => model)
-                       .AddService(ServiceLifetime.Singleton, sp => pathHandler)
-                       .AddService(ServiceLifetime.Singleton, sp => routingConventions.ToList().AsEnumerable()));
+                builder.AddService(ServiceLifetime.Singleton, typeof(IEdmModel), sp => model)
+                       .AddService(ServiceLifetime.Singleton, typeof(IODataPathHandler), sp => pathHandler)
+                       .AddService(ServiceLifetime.Singleton, typeof(IEnumerable<IODataRoutingConvention>), sp => routingConventions.ToList().AsEnumerable()));
         }
 
         /// <summary>
@@ -734,10 +734,10 @@ namespace Microsoft.AspNet.OData.Extensions
             IEnumerable<IODataRoutingConvention> routingConventions, ODataBatchHandler batchHandler)
         {
             return configuration.MapODataServiceRoute(routeName, routePrefix, builder =>
-                builder.AddService(ServiceLifetime.Singleton, sp => model)
-                       .AddService(ServiceLifetime.Singleton, sp => pathHandler)
-                       .AddService(ServiceLifetime.Singleton, sp => routingConventions.ToList().AsEnumerable())
-                       .AddService(ServiceLifetime.Singleton, sp => batchHandler));
+                builder.AddService(ServiceLifetime.Singleton, typeof(IEdmModel), sp => model)
+                       .AddService(ServiceLifetime.Singleton, typeof(IODataPathHandler), sp => pathHandler)
+                       .AddService(ServiceLifetime.Singleton, typeof(IEnumerable<IODataRoutingConvention>), sp => routingConventions.ToList().AsEnumerable())
+                       .AddService(ServiceLifetime.Singleton, typeof(ODataBatchHandler), sp => batchHandler));
         }
 
         /// <summary>
@@ -759,10 +759,10 @@ namespace Microsoft.AspNet.OData.Extensions
             IEnumerable<IODataRoutingConvention> routingConventions, HttpMessageHandler defaultHandler)
         {
             return configuration.MapODataServiceRoute(routeName, routePrefix, builder =>
-                builder.AddService(ServiceLifetime.Singleton, sp => model)
-                       .AddService(ServiceLifetime.Singleton, sp => pathHandler)
-                       .AddService(ServiceLifetime.Singleton, sp => routingConventions.ToList().AsEnumerable())
-                       .AddService(ServiceLifetime.Singleton, sp => defaultHandler));
+                builder.AddService(ServiceLifetime.Singleton, typeof(IEdmModel), sp => model)
+                       .AddService(ServiceLifetime.Singleton, typeof(IODataPathHandler), sp => pathHandler)
+                       .AddService(ServiceLifetime.Singleton, typeof(IEnumerable<IODataRoutingConvention>), sp => routingConventions.ToList().AsEnumerable())
+                       .AddService(ServiceLifetime.Singleton, typeof(HttpMessageHandler), sp => defaultHandler));
         }
 
         private static string RemoveTrailingSlash(string routePrefix)
@@ -843,7 +843,7 @@ namespace Microsoft.AspNet.OData.Extensions
                 return (IServiceProvider)value;
             }
 
-            throw Error.InvalidOperation(SRResources.NoNonODataHttpRouteRegistered);
+            throw Error.InvalidOperation("No non-OData HTTP route is registered. Enable dependency injection first.");
         }
 
         /// <summary>
@@ -866,7 +866,7 @@ namespace Microsoft.AspNet.OData.Extensions
 
             if (configuration.Properties.ContainsKey(NonODataRootContainerKey))
             {
-                throw Error.InvalidOperation(SRResources.CannotReEnableDependencyInjection);
+                throw Error.InvalidOperation("Cannot re-enable dependency injection.");
             }
 
             configuration.Properties[NonODataRootContainerKey] = rootContainer;
@@ -886,11 +886,11 @@ namespace Microsoft.AspNet.OData.Extensions
                 // For assembly resolution, add both the public (IAssembliesResolver) and internal (IWebApiAssembliesResolver)
                 // where IWebApiAssembliesResolver is transient and instantiated from IAssembliesResolver by DI.
                 IAssembliesResolver resolver = configuration.Services.GetAssembliesResolver() ?? new DefaultAssembliesResolver();
-                builder.AddService(ServiceLifetime.Singleton, sp => resolver);
-                builder.AddService<IWebApiAssembliesResolver, WebApiAssembliesResolver>(ServiceLifetime.Transient);
+                builder.AddService(ServiceLifetime.Singleton, typeof(IAssembliesResolver), sp => resolver);
+                builder.AddService(ServiceLifetime.Transient, typeof(IWebApiAssembliesResolver), sp => new WebApiAssembliesResolver());
 
-                builder.AddService(ServiceLifetime.Singleton, sp => configuration);
-                builder.AddService(ServiceLifetime.Singleton, sp => configuration.GetDefaultQuerySettings());
+                builder.AddService(ServiceLifetime.Singleton, typeof(HttpConfiguration), sp => configuration);
+                builder.AddService(ServiceLifetime.Singleton, typeof(DefaultQuerySettings), sp => configuration.GetDefaultQuerySettings());
 
                 // Currently, the ETagHandler is attached to the configuration.
                 //builder.AddService<IETagHandler, DefaultODataETagHandler>(ServiceLifetime.Singleton);

@@ -62,9 +62,9 @@ namespace AspNetCore3xEndpointSample.Web
                     "nullPrefix", null,
                     b =>
                     {
-                        b.AddService(Microsoft.OData.ServiceLifetime.Singleton, sp => model);
-                        b.AddService<ODataDeserializerProvider>(Microsoft.OData.ServiceLifetime.Singleton, sp => new EntityReferenceODataDeserializerProvider(sp));
-                        b.AddService<IEnumerable<IODataRoutingConvention>>(Microsoft.OData.ServiceLifetime.Singleton,
+                        b.AddService(Microsoft.OData.ServiceLifetime.Singleton, typeof(IEdmModel), sp => model);
+                        b.AddService(Microsoft.OData.ServiceLifetime.Singleton, typeof(ODataDeserializerProvider), sp => new EntityReferenceODataDeserializerProvider(sp));
+                        b.AddService(Microsoft.OData.ServiceLifetime.Singleton, typeof(IEnumerable<IODataRoutingConvention>),
                             sp => ODataRoutingConventions.CreateDefaultWithAttributeRouting("nullPrefix", endpoints.ServiceProvider));
                     });
 

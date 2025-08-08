@@ -23,7 +23,7 @@ namespace Microsoft.AspNet.OData.Test.Abstraction
         /// Initializes a new instance of the routing configuration class.
         /// </summary>
         /// <returns>A new instance of the routing configuration class.</returns>
-        internal static IWebApiAssembliesResolver Create(MockAssembly assembly = null)
+        internal static object Create(MockAssembly assembly = null)
         {
             IAssembliesResolver resolver = null;
             if (assembly != null)

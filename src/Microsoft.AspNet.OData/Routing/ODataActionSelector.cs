@@ -102,8 +102,8 @@ namespace Microsoft.AspNet.OData.Routing
             }
 
             throw new HttpResponseException(CreateErrorResponse(request, HttpStatusCode.NotFound,
-                Error.Format(SRResources.NoMatchingResource, controllerContext.Request.RequestUri),
-                Error.Format(SRResources.NoRoutingHandlerToSelectAction, odataPath.PathTemplate)));
+                $"No HTTP resource was found that matches the request URI '{controllerContext.Request.RequestUri}'",
+                $"No routing handler was found to select an action for path template '{odataPath.PathTemplate}'"));
         }
 
         private static HttpResponseMessage CreateErrorResponse(HttpRequestMessage request, HttpStatusCode statusCode, string message, string messageDetail)

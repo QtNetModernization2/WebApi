@@ -5,16 +5,18 @@
 // </copyright>
 //------------------------------------------------------------------------------
 
-using System.Web;
 using System.Web.Http;
+using Microsoft.AspNetCore.Http;
 
-namespace WebApiPerformance.Service
+using System.Threading.Tasks;
+
+
+namespace AspNetODataSample.Web
 {
-    public class WebApiApplication : HttpApplication
-    {
-        protected void Application_Start()
+    public class WebApiApplication     {
+RequestDelegate _next = null;        protected void Application_Start()
         {
             GlobalConfiguration.Configure(WebApiConfig.Register);
         }
-    }
+publicWebApiApplication(RequestDelegatenext){}    }
 }

@@ -37,7 +37,7 @@ namespace Microsoft.AspNet.OData.Results
             Error = new ODataError
             {
                 Message = message,
-                ErrorCode = "400"
+                Code = "400"
             };
         }
 

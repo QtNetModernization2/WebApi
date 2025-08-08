@@ -55,7 +55,7 @@ namespace Microsoft.AspNet.OData.Batch
             if (reader.State != ODataBatchReaderState.ChangesetStart)
             {
                 throw Error.InvalidOperation(
-                    SRResources.InvalidBatchReaderState,
+                    "Invalid batch reader state. Expected state '{1}', but the current state is '{0}'.",
                     reader.State.ToString(),
                     ODataBatchReaderState.ChangesetStart.ToString());
             }
@@ -102,7 +102,7 @@ namespace Microsoft.AspNet.OData.Batch
             if (reader.State != ODataBatchReaderState.Operation)
             {
                 throw Error.InvalidOperation(
-                    SRResources.InvalidBatchReaderState,
+                    "Invalid batch reader state. Expected state '{1}', but the current state is '{0}'.",
                     reader.State.ToString(),
                     ODataBatchReaderState.Operation.ToString());
             }
@@ -142,7 +142,7 @@ namespace Microsoft.AspNet.OData.Batch
             if (reader.State != ODataBatchReaderState.Operation)
             {
                 throw Error.InvalidOperation(
-                    SRResources.InvalidBatchReaderState,
+                    "Invalid batch reader state. Expected state '{1}', but the current state is '{0}'.",
                     reader.State.ToString(),
                     ODataBatchReaderState.Operation.ToString());
             }
@@ -160,7 +160,9 @@ namespace Microsoft.AspNet.OData.Batch
 
             if (!requestUri.IsAbsoluteUri)
             {
-                Uri baseUri = batchRequest.Container.GetRequiredService<ODataMessageReaderSettings>().BaseUri;
+                // Since we can't access Container property, use request URI's scheme and authority as base
+                string baseUriString = requestUri.Scheme + "://" + requestUri.Authority;
+                Uri baseUri = new Uri(baseUriString);
                 requestUri = new Uri(baseUri, requestUri);
             }
 

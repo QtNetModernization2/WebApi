@@ -34,7 +34,7 @@ namespace Microsoft.AspNet.OData
             HttpConfiguration configuration = request.GetConfiguration();
             if (configuration == null)
             {
-                throw Error.InvalidOperation(SRResources.RequestMustContainConfiguration);
+                throw Error.InvalidOperation("Request must contain an associated configuration object.");
             }
 
             HttpResponseMessage response = await base.SendAsync(request, cancellationToken);

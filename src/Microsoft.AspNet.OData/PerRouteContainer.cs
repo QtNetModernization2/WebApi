@@ -49,7 +49,7 @@ namespace Microsoft.AspNet.OData
                 return rootContainer;
             }
 
-            throw Error.InvalidOperation(SRResources.NullContainer);
+            throw Error.InvalidOperation("The container cannot be null.");
         }
 
         /// <summary>
@@ -63,7 +63,7 @@ namespace Microsoft.AspNet.OData
         {
             if (rootContainer == null)
             {
-                throw Error.InvalidOperation(SRResources.NullContainer);
+                throw Error.InvalidOperation("The container cannot be null.");
             }
 
             if (String.IsNullOrEmpty(routeName))

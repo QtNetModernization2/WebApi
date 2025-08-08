@@ -1,17 +1,51 @@
 //-----------------------------------------------------------------------------
 // <copyright file="TestRepo.cs" company=".NET Foundation">
-//      Copyright (c) .NET Foundation and Contributors. All rights reserved. 
+//      Copyright (c) .NET Foundation and Contributors. All rights reserved.
 //      See License.txt in the project root for license information.
 // </copyright>
 //------------------------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNet.OData.Builder;
 using Microsoft.OData.Edm;
+using Microsoft.OData.ModelBuilder;
 
 namespace WebApiPerformance.Service
 {
+    public class ClassA
+    {
+        public string Name { get; set; }
+        public ComplexPoly Poly { get; set; }
+        public List<ComplexPolyB> Polys { get; set; }
+    }
+
+    public class ClassB : ClassA
+    {
+        public string Test { get; set; }
+    }
+
+    public class ClassC : ClassA
+    {
+        public string Test2 { get; set; }
+    }
+
+    public class ComplexPoly
+    {
+        public string Name { get; set; }
+    }
+
+    public class ComplexPolyB : ComplexPoly
+    {
+        public string Taste { get; set; }
+    }
+
+    public class ComplexPolyC : ComplexPolyB
+    {
+        public int Age { get; set; }
+    }
+
     public class TestRepo
     {
         public static IEnumerable<ClassA> GetAs(int count = 10)
@@ -67,7 +101,7 @@ namespace WebApiPerformance.Service
 
         public static IEdmModel GetModel()
         {
-            var model = new ODataConventionModelBuilder();
+            var model = new Microsoft.OData.ModelBuilder.ODataConventionModelBuilder();
             model.EntitySet<ClassA>("ODataClr");
             model.EntitySet<ClassA>("ODataEdm");
 

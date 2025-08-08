@@ -106,7 +106,7 @@ namespace Microsoft.AspNet.OData.Extensions
                     statusCode,
                     new ODataError
                     {
-                        ErrorCode = oDataError.ErrorCode,
+                        Code = oDataError.Code,
                         Message = oDataError.Message,
                     });
             }
@@ -136,7 +136,7 @@ namespace Microsoft.AspNet.OData.Extensions
                 HttpConfiguration configuration = request.GetConfiguration();
                 if (configuration == null)
                 {
-                    throw Error.InvalidOperation(SRResources.RequestMustContainConfiguration);
+                    throw Error.InvalidOperation("Request must contain configuration");
                 }
 
                 // get the etag handler, and parse the etag
@@ -286,7 +286,7 @@ namespace Microsoft.AspNet.OData.Extensions
         {
             if (request.Properties.ContainsKey(RequestContainerKey))
             {
-                throw Error.InvalidOperation(SRResources.RequestContainerAlreadyExists);
+                throw Error.InvalidOperation("Request container already exists.");
             }
 
             IServiceScope requestScope = request.CreateRequestScope(routeName);
@@ -523,7 +523,7 @@ namespace Microsoft.AspNet.OData.Extensions
             HttpConfiguration configuration = request.GetConfiguration();
             if (configuration == null)
             {
-                throw Error.Argument("request", SRResources.RequestMustContainConfiguration);
+                throw Error.Argument("request", "Request must contain configuration");
             }
 
             IServiceProvider rootContainer = configuration.GetODataRootContainer(routeName);

@@ -38,7 +38,7 @@ namespace Microsoft.AspNet.OData.Results
             Error = new ODataError
             {
                 Message = message,
-                ErrorCode = "409"
+                Code = "409"
             };
         }
 

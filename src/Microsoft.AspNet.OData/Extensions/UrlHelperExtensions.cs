@@ -53,7 +53,7 @@ namespace Microsoft.AspNet.OData.Extensions
             string routeName = request.ODataProperties().RouteName;
             if (String.IsNullOrEmpty(routeName))
             {
-                throw Error.InvalidOperation(SRResources.RequestMustHaveODataRouteName);
+                throw Error.InvalidOperation("Request must have an associated OData route name.");
             }
 
             IODataPathHandler pathHandler = request.GetPathHandler();

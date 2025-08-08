@@ -40,7 +40,7 @@ namespace Microsoft.AspNet.OData.Results
 
             Error = new ODataError
             {
-                ErrorCode = errorCode,
+                Code = errorCode,
                 Message = message
             };
         }
@@ -63,7 +63,7 @@ namespace Microsoft.AspNet.OData.Results
         {
             ObjectResult objectResult = new ObjectResult(Error)
             {
-                StatusCode = Convert.ToInt32(Error.ErrorCode)
+                StatusCode = Convert.ToInt32(Error.Code)
             };
 
             await objectResult.ExecuteResultAsync(context).ConfigureAwait(false);

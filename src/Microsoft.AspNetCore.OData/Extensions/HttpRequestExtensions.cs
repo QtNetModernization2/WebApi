@@ -491,7 +491,9 @@ namespace Microsoft.AspNet.OData.Extensions
         internal static void TransformQueryRequest(this HttpRequest request)
         {
             // Fetch parser capable of parsing the query options in the request body
-            IODataQueryOptionsParser queryOptionsParser = ODataQueryOptionsParserFactory.GetQueryOptionsParser(request);
+            // Create an HttpRequestMessage from HttpRequest for compatibility
+            var requestMessage = new System.Net.Http.HttpRequestMessage();
+            IODataQueryOptionsParser queryOptionsParser = ODataQueryOptionsParserFactory.GetQueryOptionsParser(requestMessage);
             // Parse query options in request body
             string queryOptions = queryOptionsParser.ParseAsync(request.Body).Result;
 

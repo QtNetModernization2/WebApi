@@ -243,9 +243,10 @@ namespace Microsoft.AspNet.OData.Batch
 
             if (request.Content == null)
             {
-                throw new HttpResponseException(request.CreateErrorResponse(
-                    HttpStatusCode.BadRequest,
-                    SRResources.BatchRequestMissingContent));
+                throw new HttpResponseException(new HttpResponseMessage(HttpStatusCode.BadRequest)
+                {
+                    Content = new StringContent("Batch request requires a content body.")
+                });
             }
 
             MediaTypeHeaderValue contentType = request.Content.Headers.ContentType;
@@ -253,7 +254,7 @@ namespace Microsoft.AspNet.OData.Batch
             {
                 throw new HttpResponseException(request.CreateErrorResponse(
                     HttpStatusCode.BadRequest,
-                    SRResources.BatchRequestMissingContentType));
+                    "Batch request must have a Content-Type header."));
             }
 
             bool isMimeBatch = String.Equals(contentType.MediaType, BatchMediaTypeMime, StringComparison.OrdinalIgnoreCase);
@@ -261,11 +262,13 @@ namespace Microsoft.AspNet.OData.Batch
 
             if (!isMimeBatch && !isJsonBatch)
             {
-                throw new HttpResponseException(request.CreateErrorResponse(HttpStatusCode.BadRequest,
-                        Error.Format(
-                            SRResources.BatchRequestInvalidMediaType,
-                            BatchMediaTypeMime,
-                            BatchMediaTypeJson)));
+                throw new HttpResponseException(new HttpResponseMessage(HttpStatusCode.BadRequest)
+                {
+                    Content = new StringContent(
+                        String.Format("Batch request has an invalid media type. The expected media types are '{0}' or '{1}'.",
+                        BatchMediaTypeMime,
+                        BatchMediaTypeJson))
+                });
             }
 
             if (isMimeBatch)
@@ -276,7 +279,7 @@ namespace Microsoft.AspNet.OData.Batch
                 if (boundary == null || String.IsNullOrEmpty(boundary.Value))
                 {
                     throw new HttpResponseException(request.CreateErrorResponse(HttpStatusCode.BadRequest,
-                        SRResources.BatchRequestMissingBoundary));
+                        "Batch request must have a boundary specified in the Content-Type header."));
                 }
             }
         }
@@ -296,7 +299,7 @@ namespace Microsoft.AspNet.OData.Batch
                 string baseAddress = helper.Link(oDataRouteName, new HttpRouteValueDictionary() { { ODataRouteConstants.ODataPath, String.Empty } });
                 if (baseAddress == null)
                 {
-                    throw new InvalidOperationException(SRResources.UnableToDetermineBaseUrl);
+                    throw new InvalidOperationException("Unable to determine the base URL for batch requests.");
                 }
                 return new Uri(baseAddress);
             }

@@ -148,7 +148,7 @@ namespace Microsoft.AspNet.OData.Adapters
             HttpConfiguration configuration = this.innerRequest.GetConfiguration();
             if (configuration == null)
             {
-                throw Error.InvalidOperation(SRResources.RequestMustContainConfiguration);
+                throw Error.InvalidOperation("Request must contain configuration");
             }
 
             EntityTagHeaderValue etag = configuration.GetETagHandler().CreateETag(properties);

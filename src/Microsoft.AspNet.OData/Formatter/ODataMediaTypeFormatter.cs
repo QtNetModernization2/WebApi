@@ -216,7 +216,7 @@ namespace Microsoft.AspNet.OData.Formatter
 
             if (Request == null)
             {
-                throw Error.InvalidOperation(SRResources.ReadFromStreamAsyncMustHaveRequest);
+                throw Error.InvalidOperation("ReadFromStreamAsync must have a request.");
             }
 
             object defaultValue = GetDefaultValueForType(type);
@@ -267,7 +267,7 @@ namespace Microsoft.AspNet.OData.Formatter
             }
             catch (Exception ex)
             {
-                return TaskHelpers.FromError<object>(ex);
+                return Task.FromException<object>(ex);
             }
         }
 
@@ -287,11 +287,11 @@ namespace Microsoft.AspNet.OData.Formatter
             }
             if (Request == null)
             {
-                throw Error.InvalidOperation(SRResources.WriteToStreamAsyncMustHaveRequest);
+                throw Error.InvalidOperation("WriteToStreamAsync must have a request.");
             }
             if (cancellationToken.IsCancellationRequested)
             {
-                return TaskHelpers.Canceled();
+                return Task.FromCanceled(cancellationToken);
             }
 
             try
@@ -308,7 +308,7 @@ namespace Microsoft.AspNet.OData.Formatter
                 HttpConfiguration configuration = Request.GetConfiguration();
                 if (configuration == null)
                 {
-                    throw Error.InvalidOperation(SRResources.RequestMustContainConfiguration);
+                    throw Error.InvalidOperation("Request must contain a configuration.");
                 }
 
                 HttpContentHeaders contentHeaders = (content == null) ? null : content.Headers;
@@ -341,11 +341,11 @@ namespace Microsoft.AspNet.OData.Formatter
                     (objectType) => serializerProvider.GetODataPayloadSerializer(objectType, Request),
                     getODataSerializerContext);
 
-                return TaskHelpers.Completed();
+                return Task.CompletedTask;
             }
             catch (Exception ex)
             {
-                return TaskHelpers.FromError(ex);
+                return Task.FromException(ex);
             }
         }
 
@@ -390,7 +390,7 @@ namespace Microsoft.AspNet.OData.Formatter
             string baseAddress = urlHelper.CreateODataLink();
             if (baseAddress == null)
             {
-                throw new SerializationException(SRResources.UnableToDetermineBaseUrl);
+                throw new SerializationException("Unable to determine the base URL for OData. Make sure the request has a valid URL or the OData route is properly configured.");
             }
 
             return baseAddress[baseAddress.Length - 1] != '/' ? new Uri(baseAddress + '/') : new Uri(baseAddress);

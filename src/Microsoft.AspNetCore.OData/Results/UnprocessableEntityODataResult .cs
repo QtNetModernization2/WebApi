@@ -38,7 +38,9 @@ namespace Microsoft.AspNet.OData.Results
             Error = new ODataError
             {
                 Message = message,
-                ErrorCode = "422"
+                // ErrorCode property is no longer available in ODataError class
+                // Use the appropriate property or structure for the current version
+                Code = "422"
             };
         }
 

@@ -152,7 +152,8 @@ namespace Microsoft.AspNet.OData.Formatter
 
                 ODataDeserializerProvider deserializerProvider = request.GetRequestContainer().GetRequiredService<ODataDeserializerProvider>();
 
-                object result = await ODataInputFormatterHelper.ReadFromStreamAsync(
+                // Method has changed from async to sync in the new version
+                object result = ODataInputFormatterHelper.ReadFromStream(
                     type,
                     defaultValue,
                     request.GetModel(),

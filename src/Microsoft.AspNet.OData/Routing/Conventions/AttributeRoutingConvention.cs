@@ -141,7 +141,7 @@ namespace Microsoft.AspNet.OData.Routing.Conventions
                 {
                     // Will throw an InvalidOperationException if this class is constructed with an HttpConfiguration
                     // but EnsureInitialized() hasn't been called yet.
-                    throw Error.InvalidOperation(SRResources.Object_NotYetInitialized);
+                    throw Error.InvalidOperation("The object has not yet been initialized. This error occurs when the class is constructed with an HttpConfiguration but EnsureInitialized() hasn't been called yet.");
                 }
 
                 return _attributeMappings;

@@ -140,7 +140,7 @@ namespace Microsoft.AspNet.OData.Batch
 
             if (!requestUri.IsAbsoluteUri)
             {
-                Uri baseUri = batchRequest.Container.GetRequiredService<ODataMessageReaderSettings>().BaseUri;
+                Uri baseUri = originalContext.RequestServices.GetRequiredService<ODataMessageReaderSettings>().BaseUri;
                 requestUri = new Uri(baseUri, requestUri);
             }
 

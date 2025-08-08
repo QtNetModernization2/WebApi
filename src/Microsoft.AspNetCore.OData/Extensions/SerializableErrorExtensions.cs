@@ -13,6 +13,7 @@ using System.Text;
 using Microsoft.AspNet.OData.Common;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OData;
+using Microsoft.OData.Edm;
 
 namespace Microsoft.AspNet.OData.Extensions
 {
@@ -47,7 +48,7 @@ namespace Microsoft.AspNet.OData.Extensions
 
             return new ODataError
             {
-                ErrorCode = string.IsNullOrWhiteSpace(errorCode) ? null : errorCode,
+                Code = string.IsNullOrWhiteSpace(errorCode) ? null : errorCode,
                 Message = string.IsNullOrWhiteSpace(message) ? errors.ConvertModelStateErrors() : message,
                 Details = errors.CreateErrorDetails(),
                 InnerError = innerError
@@ -69,22 +70,44 @@ namespace Microsoft.AspNet.OData.Extensions
                     errors.Remove(SerializableErrorKeys.ModelStateKey);
 
                     return (modelStateError == null) ? null
-                        : new ODataInnerError { Message = ConvertModelStateErrors(modelStateError) };
+                        : new ODataInnerError();
                 }
 
                 errors.Remove(SerializableErrorKeys.MessageDetailKey);
 
-                return new ODataInnerError { Message = messageDetail };
+                return new ODataInnerError();
             }
 
             errors.Remove(SerializableErrorKeys.ExceptionMessageKey);
 
-            ODataInnerError innerError = new ODataInnerError
+// Create the inner error without using TypeName property
+            ODataInnerError innerError = new ODataInnerError();
+
+            // Store exception type and stack trace as custom information
+            IDictionary<string, ODataValue> properties = new Dictionary<string, ODataValue>();
+
+            string exceptionType = errors.GetPropertyValue<string>(SerializableErrorKeys.ExceptionTypeKey);
+            if (!string.IsNullOrEmpty(exceptionType))
             {
-                Message = innerErrorMessage,
-                TypeName = errors.GetPropertyValue<string>(SerializableErrorKeys.ExceptionTypeKey),
-                StackTrace = errors.GetPropertyValue<string>(SerializableErrorKeys.StackTraceKey)
-            };
+                properties["ExceptionType"] = new ODataPrimitiveValue(exceptionType);
+            }
+
+            string stackTrace = errors.GetPropertyValue<string>(SerializableErrorKeys.StackTraceKey);
+            if (!string.IsNullOrEmpty(stackTrace))
+            {
+                properties["StackTrace"] = new ODataPrimitiveValue(stackTrace);
+            }
+
+            if (!string.IsNullOrEmpty(innerErrorMessage))
+            {
+                properties["Message"] = new ODataPrimitiveValue(innerErrorMessage);
+            }
+
+            // Set the properties if we have any
+            if (properties.Count > 0)
+            {
+                innerError = new ODataInnerError(properties);
+            }
 
             errors.Remove(SerializableErrorKeys.ExceptionTypeKey);
             errors.Remove(SerializableErrorKeys.StackTraceKey);
@@ -95,7 +118,7 @@ namespace Microsoft.AspNet.OData.Extensions
 
             if (innerExceptionError != null)
             {
-                innerError.InnerError = ToODataInnerError(innerExceptionError);
+                innerError.InnerError = ToODataInnerError(innerExceptionError.ToDictionary(pair => pair.Key, pair => pair.Value));
             }
 
             return innerError;

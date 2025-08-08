@@ -1,6 +1,6 @@
 //-----------------------------------------------------------------------------
 // <copyright file="ODataClrController.cs" company=".NET Foundation">
-//      Copyright (c) .NET Foundation and Contributors. All rights reserved. 
+//      Copyright (c) .NET Foundation and Contributors. All rights reserved.
 //      See License.txt in the project root for license information.
 // </copyright>
 //------------------------------------------------------------------------------
@@ -8,8 +8,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
-using System.Web.Http;
-using Microsoft.AspNet.OData;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OData.Query;
+using Microsoft.AspNetCore.OData.Routing.Controllers;
 
 namespace WebApiPerformance.Service
 {
@@ -30,7 +31,7 @@ namespace WebApiPerformance.Service
             int n;
             n =
                 int.TryParse(
-                    Request.GetQueryNameValuePairs().Where(kv => kv.Key == "n").Select(kv => kv.Value).FirstOrDefault(), out n)
+                    Request.Query["n"].FirstOrDefault(), out n)
                     ? n
                     : 10;
             return TestRepo.GetAs(n);
@@ -38,7 +39,7 @@ namespace WebApiPerformance.Service
 
 
         [HttpPost]
-        public IHttpActionResult Post(ClassA a)
+        public IActionResult Post(ClassA a)
         {
             return Ok(a);
         }

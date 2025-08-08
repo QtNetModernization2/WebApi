@@ -35,7 +35,7 @@ namespace Microsoft.AspNet.OData.Extensions
             return new ODataError
             {
                 Message = httpError.GetPropertyValue<string>(HttpErrorKeys.MessageKey),
-                ErrorCode = httpError.GetPropertyValue<string>(HttpErrorKeys.ErrorCodeKey),
+                Code = httpError.GetPropertyValue<string>(HttpErrorKeys.ErrorCodeKey),
                 InnerError = ToODataInnerError(httpError)
             };
         }
@@ -50,19 +50,19 @@ namespace Microsoft.AspNet.OData.Extensions
                 {
                     HttpError modelStateError = httpError.GetPropertyValue<HttpError>(HttpErrorKeys.ModelStateKey);
                     return (modelStateError == null) ? null
-                        : new ODataInnerError { Message = ConvertModelStateErrors(modelStateError) };
+                        : new ODataInnerError();
                 }
                 else
                 {
-                    return new ODataInnerError() { Message = messageDetail };
+                    return new ODataInnerError();
                 }
             }
             else
             {
+                // Create a new inner error without trying to set TypeName and StackTrace
+                // which are no longer available in the newer ODataInnerError class
                 ODataInnerError innerError = new ODataInnerError();
-                innerError.Message = innerErrorMessage;
-                innerError.TypeName = httpError.GetPropertyValue<string>(HttpErrorKeys.ExceptionTypeKey);
-                innerError.StackTrace = httpError.GetPropertyValue<string>(HttpErrorKeys.StackTraceKey);
+
                 HttpError innerExceptionError = httpError.GetPropertyValue<HttpError>(HttpErrorKeys.InnerExceptionKey);
                 if (innerExceptionError != null)
                 {

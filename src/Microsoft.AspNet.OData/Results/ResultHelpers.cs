@@ -28,19 +28,19 @@ namespace Microsoft.AspNet.OData.Results
             IEdmModel model = request.GetModel();
             if (model == null)
             {
-                throw new InvalidOperationException(SRResources.RequestMustHaveModel);
+                throw new InvalidOperationException("Request must have an associated EDM model.");
             }
 
             ODataPath path = request.ODataProperties().Path;
             if (path == null)
             {
-                throw new InvalidOperationException(SRResources.ODataPathMissing);
+                throw new InvalidOperationException("The OData path is missing.");
             }
 
             IEdmNavigationSource navigationSource = path.NavigationSource;
             if (navigationSource == null)
             {
-                throw new InvalidOperationException(SRResources.NavigationSourceMissingDuringSerialization);
+                throw new InvalidOperationException("The navigation source is missing during the serialization process.");
             }
 
             ODataSerializerContext serializerContext = new ODataSerializerContext

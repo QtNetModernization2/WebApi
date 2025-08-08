@@ -52,7 +52,7 @@ namespace Microsoft.AspNet.OData.Formatter
             if (uri == null)
             {
                 throw Error.InvalidOperation(
-                    SRResources.NonNullUriRequiredForMediaTypeMapping,
+                    "A non-null URI is required for the media type mapping.",
                     typeof(QueryStringMediaTypeMapping).Name);
             }
 

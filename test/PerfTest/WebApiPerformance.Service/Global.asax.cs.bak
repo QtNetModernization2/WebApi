@@ -1,0 +1,15 @@
+using System.Web.Http;
+using Microsoft.AspNetCore.Http;
+
+using System.Threading.Tasks;
+
+
+namespace WebApiPerformance.Service
+{
+    public class WebApiApplication     {
+RequestDelegate _next = null;        protected void Application_Start()
+        {
+            GlobalConfiguration.Configure(WebApiConfig.Register);
+        }
+publicWebApiApplication(RequestDelegatenext){}    }
+}
